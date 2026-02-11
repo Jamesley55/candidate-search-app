@@ -1,13 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { CandidateSearchResult, SearchFilters } from "@/types/candidate";
+import ThemeToggle from "@/components/ThemeToggle";
+import SearchModal from "@/components/SearchModal";
 
 export default function Home() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CandidateSearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<SearchFilters>({});
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+
+  // Keyboard shortcut for search modal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setIsSearchModalOpen(true);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleSearch = async () => {
     setLoading(true);
@@ -35,191 +51,123 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100 p-8">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-12 text-center">
-          <h1 className="mb-3 text-5xl font-bold text-slate-900">🔍 Candidate Search</h1>
-          <p className="text-lg text-slate-600">Find the perfect software engineering candidates</p>
-        </header>
+    <div className="min-h-screen bg-white dark:bg-[#0a0a0a]">
+      {/* Header */}
+      <header className="border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50 bg-white dark:bg-[#0a0a0a]">
+        <div className="p-4">
+          <div className="flex h-14 items-center justify-between gap-4">
+            <h1 className="text-xl font-light text-gray-900 dark:text-white tracking-wide whitespace-nowrap">
+              Candidate Search
+            </h1>
 
-        {/* Search Section */}
-        <div className="mb-8 rounded-2xl bg-white p-8 shadow-xl">
-          <div className="mb-6">
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Natural Language Search
-            </label>
-            <div className="flex gap-3">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                placeholder='Try: "Senior React engineer in Canada under 130k" or "Rust developer with 5+ years"'
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-transparent focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                onClick={handleSearch}
-                disabled={loading}
-                className="rounded-lg bg-blue-600 px-8 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-400"
-              >
-                {loading ? "Searching..." : "Search"}
-              </button>
-            </div>
+            {/* Search Trigger */}
+            <button
+              onClick={() => setIsSearchModalOpen(true)}
+              className="flex-1 max-w-2xl h-9 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-[#141414] px-3 text-left text-sm text-gray-400 dark:text-gray-500 hover:border-gray-400 dark:hover:border-gray-600 transition-colors flex items-center justify-between group"
+            >
+              <div className="flex items-center gap-2">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Search candidates...</span>
+              </div>
+              <kbd className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-xs font-mono text-gray-600 dark:text-gray-400 border border-gray-300 dark:border-gray-700">
+                ⌘K
+              </kbd>
+            </button>
+
+            <ThemeToggle />
           </div>
-
-          {/* Advanced Filters */}
-          <details className="mt-6">
-            <summary className="cursor-pointer text-sm font-semibold text-slate-700 hover:text-slate-900">
-              Advanced Filters
-            </summary>
-            <div className="mt-4 grid grid-cols-1 gap-4 border-t pt-4 md:grid-cols-3">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
-                  Min Salary ($)
-                </label>
-                <input
-                  type="number"
-                  value={filters.minSalary || ""}
-                  onChange={(e) =>
-                    setFilters({
-                      ...filters,
-                      minSalary: e.target.value ? Number(e.target.value) : undefined,
-                    })
-                  }
-                  placeholder="e.g., 80000"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
-                  Max Salary ($)
-                </label>
-                <input
-                  type="number"
-                  value={filters.maxSalary || ""}
-                  onChange={(e) =>
-                    setFilters({
-                      ...filters,
-                      maxSalary: e.target.value ? Number(e.target.value) : undefined,
-                    })
-                  }
-                  placeholder="e.g., 150000"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">
-                  Min Years Experience
-                </label>
-                <input
-                  type="number"
-                  value={filters.minYearsOfExperience || ""}
-                  onChange={(e) =>
-                    setFilters({
-                      ...filters,
-                      minYearsOfExperience: e.target.value ? Number(e.target.value) : undefined,
-                    })
-                  }
-                  placeholder="e.g., 5"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-medium text-slate-600">Country</label>
-                <input
-                  type="text"
-                  value={filters.country || ""}
-                  onChange={(e) =>
-                    setFilters({
-                      ...filters,
-                      country: e.target.value || undefined,
-                    })
-                  }
-                  placeholder="e.g., Canada"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-          </details>
         </div>
+      </header>
+
+      <main className="px-4 pb-4">
+
+        {/* Search Modal */}
+        <SearchModal
+          isOpen={isSearchModalOpen}
+          onClose={() => setIsSearchModalOpen(false)}
+          onSearch={async (searchQuery, searchFilters) => {
+            setQuery(searchQuery);
+            setFilters(searchFilters);
+
+            // Perform search with new query and filters
+            if (!searchQuery.trim()) return;
+
+            setLoading(true);
+            try {
+              const searchPayload: SearchFilters = {
+                ...searchFilters,
+                query: searchQuery || undefined,
+              };
+
+              const response = await fetch("/api/search", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(searchPayload),
+              });
+
+              const data = await response.json();
+              if (data.success) {
+                setResults(data.results);
+              }
+            } catch (error) {
+              console.error("Search error:", error);
+              setResults([]);
+            } finally {
+              setLoading(false);
+            }
+          }}
+        />
 
         {/* Results */}
         {results.length > 0 && (
           <div>
-            <h2 className="mb-6 text-2xl font-bold text-slate-900">
-              Top {results.length} Candidates
-            </h2>
-            <div className="grid gap-6">
-              {results.map((candidate) => (
-                <div
-                  key={candidate.id}
-                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-lg transition-shadow hover:shadow-xl"
-                >
-                  <div className="mb-4 flex items-start justify-between">
-                    <div>
-                      <h3 className="text-2xl font-bold text-slate-900">{candidate.name}</h3>
-                      <p className="text-slate-600">{candidate.email}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-green-600">
-                        ${candidate.expectedSalary.toLocaleString()}
-                      </div>
-                      <div className="text-sm text-slate-500">Expected Salary</div>
-                    </div>
-                  </div>
-
-                  <div className="mb-4 grid grid-cols-2 gap-4">
-                    <div>
-                      <span className="text-sm font-medium text-slate-600">Location:</span>
-                      <span className="ml-2 text-slate-900">{candidate.country}</span>
-                    </div>
-                    <div>
-                      <span className="text-sm font-medium text-slate-600">Experience:</span>
-                      <span className="ml-2 text-slate-900">
-                        {candidate.yearsOfExperience} years
+            {results.map((candidate, index) => (
+              <div
+                key={candidate.id}
+                className="border-b border-gray-200 dark:border-gray-800 py-3 hover:bg-gray-50 dark:hover:bg-[#141414] transition-colors"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-2">
+                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
+                        {candidate.name}
+                      </h3>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
+                        {candidate.country} · {candidate.yearsOfExperience}y
                       </span>
                     </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <div className="mb-2 text-sm font-medium text-slate-600">Skills:</div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="mt-1 flex flex-wrap gap-1.5">
                       {candidate.skills.map((skill, idx) => (
                         <span
                           key={idx}
-                          className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700"
+                          className="text-xs text-gray-600 dark:text-gray-400"
                         >
                           {skill}
                         </span>
                       ))}
                     </div>
                   </div>
-
-                  <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                    <div className="flex items-start gap-2">
-                      <span className="font-bold text-green-600">✓</span>
-                      <div>
-                        <div className="mb-1 text-sm font-semibold text-green-900">
-                          Match Reason:
-                        </div>
-                        <div className="text-sm text-green-800">{candidate.matchReason}</div>
-                      </div>
+                  <div className="text-right">
+                    <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                      ${(candidate.expectedSalary / 1000).toFixed(0)}k
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         )}
 
         {!loading && results.length === 0 && query && (
-          <div className="rounded-xl bg-white py-12 text-center shadow">
-            <p className="text-lg text-slate-600">
-              No candidates found. Try adjusting your search criteria.
+          <div className="py-12 text-center">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              No results found
             </p>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }
