@@ -11,6 +11,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [filters, setFilters] = useState<SearchFilters>({});
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [expandedCandidateId, setExpandedCandidateId] = useState<number | null>(null);
 
   // Keyboard shortcut for search modal
   useEffect(() => {
@@ -126,35 +127,73 @@ export default function Home() {
             {results.map((candidate, index) => (
               <div
                 key={candidate.id}
-                className="border-b border-gray-200 dark:border-gray-800 py-3 hover:bg-gray-50 dark:hover:bg-[#141414] transition-colors"
+                className="border-b border-gray-200 dark:border-gray-800"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline gap-2">
-                      <h3 className="text-sm font-semibold text-gray-900 dark:text-white">
-                        {candidate.name}
-                      </h3>
-                      <span className="text-xs text-gray-500 dark:text-gray-400">
-                        {candidate.country} · {candidate.yearsOfExperience}y
-                      </span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      {candidate.skills.map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className="text-xs text-gray-600 dark:text-gray-400"
+                <div className="py-3 hover:bg-gray-50 dark:hover:bg-[#141414] transition-colors">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <button
+                          onClick={() => setExpandedCandidateId(
+                            expandedCandidateId === candidate.id ? null : candidate.id
+                          )}
+                          className="text-sm font-semibold text-gray-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1"
                         >
-                          {skill}
+                          {candidate.name}
+                          <svg
+                            className={`w-4 h-4 transition-transform ${
+                              expandedCandidateId === candidate.id ? 'rotate-180' : ''
+                            }`}
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                          {candidate.country} · {candidate.yearsOfExperience}y
                         </span>
-                      ))}
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-1.5">
+                        {candidate.skills.map((skill, idx) => (
+                          <span
+                            key={idx}
+                            className="text-xs text-gray-600 dark:text-gray-400"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-gray-900 dark:text-white">
-                      ${(candidate.expectedSalary / 1000).toFixed(0)}k
+                    <div className="text-right">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                        ${(candidate.expectedSalary / 1000).toFixed(0)}k
+                      </div>
                     </div>
                   </div>
                 </div>
+
+                {/* Expandable Resume Section */}
+                {expandedCandidateId === candidate.id && (
+                  <div className="px-4 py-4 bg-gray-50 dark:bg-[#0f0f0f] border-t border-gray-200 dark:border-gray-800">
+                    <div className="mb-3">
+                      <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">Contact</h4>
+                      <a
+                        href={`mailto:${candidate.email}`}
+                        className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        {candidate.email}
+                      </a>
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">Resume</h4>
+                      <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-wrap">
+                        {candidate.resume}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
